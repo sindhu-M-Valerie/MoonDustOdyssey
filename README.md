@@ -1,72 +1,42 @@
-# 🌙✨ Moon Dust Odyssey ✨🌙
+# 🌙 Moon Dust Odyssey
 
-A magical React-based platformer game where a blue cat jumps between rotating circular platforms in a celestial dreamscape.
+A whimsical 3D lunar platform-jumping game built with React and Three.js.
 
-## ✨ Features
+## Current experience
 
-- 🐱 **Blue Cat Character**: A charming blue cat that jumps gracefully between platforms
-- 🌙 **Rotating Platforms**: Circular platforms that rotate continuously for added challenge
-- ⭐ **Celestial Atmosphere**: Twinkling stars, moons, suns, and fairy emojis create a magical environment
-- 🎯 **Dynamic Scoring**: Score increases as you successfully land on platforms
-- 🌙✨🧚 **MoonDustBeam Rewards**: Special rewards earned every 10 points
-- ❤️ **Lives System**: 5 lives with checkpoint respawning
-- 🏁 **Checkpoint System**: Respawn on the last successful platform after falling
+- A real-time 3D scene rendered with WebGL.
+- A stylized, mesh-built explorer cat with a gently animated tail and idle motion.
+- A cratered moon, glowing orbital accents, dimensional lunar platforms, stars, and layered lighting.
+- Jumping between platforms with keyboard, pointer/tap, or the on-screen Jump button.
+- Score awarded only after a successful landing; collect a MoonDust shard bonus every 10 landings.
+- Responsive full-screen layout for desktop and mobile previews.
 
-## 🎮 How to Play
+## Controls
 
-- **Space Bar**: Make the blue cat jump
-- **Objective**: Jump from platform to platform to increase your score
-- **Survival**: Avoid falling off platforms to preserve your lives
-- **Rewards**: Collect MoonDustBeam rewards every 10 points
+- **Space** or **↑** — jump to the next platform.
+- **Tap/click** the scene or press **JUMP** — jump.
+- Landings advance the score; the MoonDust counter increases every 10 successful jumps.
 
-## 🚀 Live Demo
-
-Play the game live at: [https://sindhu-M-Valerie.github.io/MoonDustOdyssey](https://sindhu-M-Valerie.github.io/MoonDustOdyssey)
-
-## 🛠️ Development
-
-This project was built with:
-- React 18
-- Create React App
-- Modern ES6+ JavaScript
-- CSS animations and styling
-
-### Running Locally
+## Run locally
 
 ```bash
-# Clone the repository
-git clone https://github.com/sindhu-M-Valerie/MoonDustOdyssey.git
-
-# Navigate to the project directory
-cd MoonDustOdyssey
-
-# Install dependencies
 npm install
-
-# Start the development server
 npm start
+```
 
-# Build for production
+The current prototype loads the Three.js 0.159 browser build from cdnjs. An internet connection is required for the 3D engine to load.
+
+## Production build
+
+```bash
 npm run build
 ```
 
-## 🌟 Game Mechanics
+## Project
 
-- **Platform Physics**: Circular platforms with realistic collision detection
-- **Jump Mechanics**: Gravity-based jumping with smooth animations
-- **Rotation System**: Platforms rotate at different speeds for variety
-- **Scoring System**: Points awarded for successful platform landings
-- **Lives Management**: 5 lives with visual feedback
-- **Checkpoint Saves**: Automatic saving of progress on successful landings
+- React 18
+- Create React App
+- Three.js 0.159
+- GitHub Pages deployment from `main`
 
-## 🎨 Visual Design
-
-- Sparkly animated title with celestial theme
-- Twinkling background animations
-- Glowing moon symbol centerpiece
-- Responsive design for various screen sizes
-- Smooth CSS animations and transitions
-
----
-
-*Created with ✨ magic ✨ and lots of celestial inspiration!*
+The 3D redesign is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The original `main` branch remains the published version until the redesign has been tested and reviewed.
