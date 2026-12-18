@@ -101,11 +101,12 @@ export default function App(){
     };
     const update=dt=>{
       if(!W.started||W.dead)return;
-      const c=W.cat;const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;\n      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<43){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
+      const c=W.cat;const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;
+      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<43){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
       if(left){c.vx-=.55*dt;c.dir=-1;}if(right){c.vx+=.55*dt;c.dir=1;}c.vx*=Math.pow(.88,dt);c.vx=Math.max(-6,Math.min(6,c.vx));c.x+=c.vx*dt;
       if(c.x<24){c.x=24;c.vx=Math.abs(c.vx)*.45;}if(c.x>W.w-24){c.x=W.w-24;c.vx=-Math.abs(c.vx)*.45;}
-      const oldY=c.y;c.vy+=.48*dt;c.y+=c.vy*dt;c.grounded=false;
-      if(c.vy>0){for(const p of W.platforms){if(oldY+20<=p.y-8&&c.y+20>=p.y-8&&Math.abs(c.x-p.x)<43){c.y=p.y-59;c.vy=0;c.grounded=true;c.pose="land";burst(c.x,c.y+45,LIGHT());W.score++;setScore(W.score);if(W.score%5===0){W.dust++;setDust(W.dust);}const nextLevel=Math.floor(W.score/8)+1;if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}break;}}}
+      const oldY=c.y;if(!c.grounded){c.vy+=.48*dt;c.y+=c.vy*dt;}
+      if(!c.grounded&&c.vy>0){for(const p of W.platforms){if(oldY+25<=p.y-5&&c.y+25>=p.y-5&&Math.abs(c.x-p.x)<43){c.y=p.y-30;c.vy=0;c.grounded=true;W.support=p;c.pose="land";burst(c.x,c.y+28,LIGHT());W.score++;setScore(W.score);if(W.score%5===0){W.dust++;setDust(W.dust);}const nextLevel=Math.floor(W.score/8)+1;if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}break;}}}
       if(c.grounded){c.pose="idle";const below=W.platforms.filter(p=>p.y>c.y+80).sort((a,b)=>a.y-b.y)[0];if(below&&W.platforms[W.platforms.length-1].y>W.cam+W.h+100){const topY=Math.min(...W.platforms.map(p=>p.y));W.platforms=W.platforms.filter(p=>p.y<W.cam+W.h+180);for(let i=0;i<5;i++){const last=W.platforms[W.platforms.length-1];W.platforms.push({x:Math.max(65,Math.min(W.w-65,last.x+(Math.random()-.5)*W.w*.52)),y:last.y-115-Math.random()*25,phase:(W.score+i)%8,idx:W.score+i,rot:Math.random()*.5});}}}
       const target=Math.min(0,c.y-W.h*.62);W.cam+=(target-W.cam)*.09;
       if(c.y-W.cam>W.h+120){W.lives--;setLives(W.lives);if(W.lives<=0){W.dead=true;setMessage("THE STARS CAN WAIT · TAP TO TRY AGAIN");}else{const p=W.platforms.filter(p=>p.y>W.cam+W.h*.4).sort((a,b)=>a.y-b.y)[0]||W.platforms[0];c.x=p.x;c.y=p.y-30;c.vx=0;c.vy=0;c.grounded=true;W.support=p;W.cam=Math.min(0,p.y-W.h*.7);setMessage("A LITTLE STARDUST RESET");setTimeout(()=>setMessage(""),1100);}}
