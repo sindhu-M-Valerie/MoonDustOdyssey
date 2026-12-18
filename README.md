@@ -1,72 +1,41 @@
-# 🌙✨ Moon Dust Odyssey ✨🌙
+# 🌙 Moon Dust Odyssey
 
-A magical React-based platformer game where a blue cat jumps between rotating circular platforms in a celestial dreamscape.
+An illustrated 2D/2.5D celestial platformer starring a little blue cat.
 
-## ✨ Features
+## Current direction
 
-- 🐱 **Blue Cat Character**: A charming blue cat that jumps gracefully between platforms
-- 🌙 **Rotating Platforms**: Circular platforms that rotate continuously for added challenge
-- ⭐ **Celestial Atmosphere**: Twinkling stars, moons, suns, and fairy emojis create a magical environment
-- 🎯 **Dynamic Scoring**: Score increases as you successfully land on platforms
-- 🌙✨🧚 **MoonDustBeam Rewards**: Special rewards earned every 10 points
-- ❤️ **Lives System**: 5 lives with checkpoint respawning
-- 🏁 **Checkpoint System**: Respawn on the last successful platform after falling
+- Hand-drawn canvas cat character with expressive eyes, ears, paws, tail, and idle/jump/landing poses.
+- Eight recognisable moon-phase platforms: new moon, waxing crescent, first quarter, waxing gibbous, full moon, waning gibbous, last quarter, and waning crescent.
+- Gravity-driven jumping, horizontal steering, platform collision, falling, lives, and recovery.
+- Parallax-style celestial atmosphere with distant planets, nebula haze, twinkling stars, shooting stars, and floating dust.
+- New colour palettes and environments every eight successful landings.
+- Score, stardust, lives, sector indicator, keyboard controls, touch controls, and an on-screen leap button.
 
-## 🎮 How to Play
+## Controls
 
-- **Space Bar**: Make the blue cat jump
-- **Objective**: Jump from platform to platform to increase your score
-- **Survival**: Avoid falling off platforms to preserve your lives
-- **Rewards**: Collect MoonDustBeam rewards every 10 points
+- **← / →** or **A / D** — move left and right.
+- **Space** or **↑** — jump.
+- **Tap the game area** or press **LEAP** — jump on touch devices.
 
-## 🚀 Live Demo
+Land on the moon-phase platforms, collect stardust, and survive long enough to discover each celestial sector.
 
-Play the game live at: [https://sindhu-M-Valerie.github.io/MoonDustOdyssey](https://sindhu-M-Valerie.github.io/MoonDustOdyssey)
-
-## 🛠️ Development
-
-This project was built with:
-- React 18
-- Create React App
-- Modern ES6+ JavaScript
-- CSS animations and styling
-
-### Running Locally
+## Run locally
 
 ```bash
-# Clone the repository
-git clone https://github.com/sindhu-M-Valerie/MoonDustOdyssey.git
-
-# Navigate to the project directory
-cd MoonDustOdyssey
-
-# Install dependencies
 npm install
-
-# Start the development server
 npm start
+```
 
-# Build for production
+## Production build
+
+```bash
 npm run build
 ```
 
-## 🌟 Game Mechanics
+## Technology
 
-- **Platform Physics**: Circular platforms with realistic collision detection
-- **Jump Mechanics**: Gravity-based jumping with smooth animations
-- **Rotation System**: Platforms rotate at different speeds for variety
-- **Scoring System**: Points awarded for successful platform landings
-- **Lives Management**: 5 lives with visual feedback
-- **Checkpoint Saves**: Automatic saving of progress on successful landings
+- React 18
+- Create React App
+- HTML Canvas 2D rendering (illustrated 2D/2.5D art direction)
 
-## 🎨 Visual Design
-
-- Sparkly animated title with celestial theme
-- Twinkling background animations
-- Glowing moon symbol centerpiece
-- Responsive design for various screen sizes
-- Smooth CSS animations and transitions
-
----
-
-*Created with ✨ magic ✨ and lots of celestial inspiration!*
+The redesign is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The published `main` branch remains untouched until the new game is tested.
