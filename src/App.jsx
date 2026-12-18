@@ -1,474 +1,209 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+const STYLE = `
+  * { box-sizing: border-box; }
+  html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { background: #070b1d; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  .odyssey { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f7f2ff; background: radial-gradient(ellipse at 50% 42%, #22254d 0%, #10152f 48%, #070b1d 100%); }
+  .odyssey canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .hud { position: absolute; z-index: 2; top: 22px; left: 50%; transform: translateX(-50%); width: min(92vw, 760px); display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+  .brand { text-align: center; flex: 1; }
+  .brand h1 { margin: 0; font-size: clamp(18px, 3vw, 30px); letter-spacing: .12em; font-weight: 800; text-shadow: 0 0 22px #b98bff; }
+  .brand p { margin: 5px 0 0; color: #b9c4e8; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; }
+  .stat { min-width: 86px; padding: 10px 14px; border: 1px solid rgba(193,190,255,.24); border-radius: 15px; background: rgba(10,15,39,.56); backdrop-filter: blur(12px); text-align: center; }
+  .stat small { display: block; color: #aab5dc; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+  .stat strong { display: block; margin-top: 3px; font-size: 19px; color: #fff1b8; }
+  .bottom { position: absolute; z-index: 2; left: 50%; bottom: 25px; transform: translateX(-50%); width: min(92vw, 560px); text-align: center; }
+  .hint { display: inline-block; padding: 11px 18px; border: 1px solid rgba(189,190,255,.25); border-radius: 999px; background: rgba(8,13,35,.62); color: #d7def9; font-size: 12px; backdrop-filter: blur(12px); }
+  .jump { margin-top: 12px; border: 0; border-radius: 999px; padding: 12px 28px; color: #19132e; background: linear-gradient(135deg,#ffe7a3,#c9a7ff); font-weight: 800; letter-spacing: .12em; cursor: pointer; box-shadow: 0 8px 30px rgba(177,142,255,.3); }
+  .jump:active { transform: translateY(2px) scale(.98); }
+  .toast { position: absolute; z-index: 3; left: 50%; top: 27%; transform: translate(-50%,-50%); color: #ffe6a6; font-size: clamp(18px,3vw,28px); font-weight: 800; letter-spacing: .1em; text-shadow: 0 0 20px #ffcf7b; pointer-events: none; animation: rise 1.1s ease forwards; }
+  @keyframes rise { from { opacity: 0; translate: 0 12px; } 15% { opacity: 1; } to { opacity: 0; translate: 0 -38px; } }
+  @media (max-width: 540px) { .hud { top: 12px; gap: 6px; } .stat { min-width: 66px; padding: 8px 9px; } .brand p { display:none; } .hint { font-size: 10px; } }
+`;
+
+function makeCat(THREE) {
+  const cat = new THREE.Group();
+  const fur = new THREE.MeshStandardMaterial({ color: 0xb9d9ff, roughness: .72 });
+  const pale = new THREE.MeshStandardMaterial({ color: 0xeaf3ff, roughness: .65 });
+  const pink = new THREE.MeshStandardMaterial({ color: 0xf3a9c7, roughness: .6 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x17213e, roughness: .35 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.43, 28, 20), fur);
+  body.scale.set(.82, 1.08, .9); body.position.y = .48; cat.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.42, 32, 24), fur);
+  head.position.set(0, 1.12, .08); cat.add(head);
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(.19, .42, 4), fur);
+    ear.position.set(side * .27, 1.48, .04); ear.rotation.z = side * -.18; cat.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(.105, .25, 4), pink);
+    inner.position.set(side * .27, 1.49, .16); inner.rotation.z = side * -.18; cat.add(inner);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 10), dark);
+    eye.position.set(side * .145, 1.16, .455); cat.add(eye);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), pale);
+    paw.scale.set(1.15,.65,1); paw.position.set(side*.24,.18,.15); cat.add(paw);
+  }
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), pale);
+  muzzle.scale.set(1.25,.72,.65); muzzle.position.set(0,.99,.43); cat.add(muzzle);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), pink);
+  nose.position.set(0,1.07,.52); cat.add(nose);
+  const tailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,.45,-.32), new THREE.Vector3(.28,.42,-.58),
+    new THREE.Vector3(.52,.62,-.62), new THREE.Vector3(.55,.9,-.48)
+  ]);
+  const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, .065, 8, false), fur);
+  cat.add(tail);
+  cat.userData.tail = tail;
+  return cat;
+}
 
 export default function App() {
-  const canvasRef = useRef(null);
+  const mountRef = useRef(null);
+  const gameRef = useRef(null);
   const [score, setScore] = useState(0);
-  const [moonDustBeam, setMoonDustBeam] = useState(0);
-  const [showBeam, setShowBeam] = useState(false);
-  const [beamTimer, setBeamTimer] = useState(0);
-  const [lives, setLives] = useState(5);
-  const [lastPlatformIndex, setLastPlatformIndex] = useState(0);
-  const gameStateRef = useRef({
-    cat: { r: 30, x: 200, y: -8, vy: 0, vx: 0 }, // Start cat on first platform
-    gravity: 0.4, // Reduced gravity for easier control
-    jumpForce: -8, // Much shorter jumps for better landing
-    platforms: [],
-    moonRotation: 0,
-    stars: [],
-    moonEmoji: { x: 0, y: 0, size: 60 },
-    frameCount: 0
-  });
+  const [dust, setDust] = useState(0);
+  const [toast, setToast] = useState("");
+  const [started, setStarted] = useState(false);
 
-  // Initialize game on mount
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const gameState = gameStateRef.current;
-    
-    // Create platforms (circular)
-    gameState.platforms = [];
-    for (let i = 0; i < 8; i++) {
-      gameState.platforms.push({
-        angle: i * (Math.PI / 4),
-        x: 200 // distance from center
-      });
-    }
-
-    // Position cat on the first platform initially
-    let firstPlatform = gameState.platforms[0];
-    let px = firstPlatform.x * Math.cos(firstPlatform.angle);
-    let py = firstPlatform.x * Math.sin(firstPlatform.angle);
-    gameState.cat.x = px;
-    gameState.cat.y = py - 8;
-
-    // Create twinkling stars, sun, moon, fairies (2x smaller)
-    gameState.stars = [];
-    for (let i = 0; i < 60; i++) {
-      gameState.stars.push({
-        x: (Math.random() - 0.5) * canvas.width,
-        y: (Math.random() - 0.5) * canvas.height,
-        size: (Math.random() * 1 + 0.5), // 2x smaller
-        twinkle: Math.random() * 0.5 + 0.5,
-        twinkleSpeed: Math.random() * 0.03 + 0.02,
-        emoji: '⭐'
-      });
-    }
-    for (let i = 0; i < 10; i++) {
-      gameState.stars.push({
-        x: (Math.random() - 0.5) * canvas.width,
-        y: (Math.random() - 0.5) * canvas.height,
-        size: (Math.random() * 1 + 0.5), // 2x smaller
-        twinkle: Math.random() * 0.5 + 0.5,
-        twinkleSpeed: Math.random() * 0.02 + 0.01,
-        emoji: '🧚'
-      });
-    }
-    for (let i = 0; i < 10; i++) {
-      gameState.stars.push({
-        x: (Math.random() - 0.5) * canvas.width,
-        y: (Math.random() - 0.5) * canvas.height,
-        size: (Math.random() * 1 + 0.5), // 2x smaller
-        twinkle: Math.random() * 0.5 + 0.5,
-        twinkleSpeed: Math.random() * 0.02 + 0.01,
-        emoji: '☀️'
-      });
-    }
-    for (let i = 0; i < 10; i++) {
-      gameState.stars.push({
-        x: (Math.random() - 0.5) * canvas.width,
-        y: (Math.random() - 0.5) * canvas.height,
-        size: (Math.random() * 1 + 0.5), // 2x smaller
-        twinkle: Math.random() * 0.5 + 0.5,
-        twinkleSpeed: Math.random() * 0.02 + 0.01,
-        emoji: '🌙'
-      });
-    }
-
-    // Handle window resize
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Keyboard controls
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') {
-        e.preventDefault();
-        jump();
-      }
-    };
-
-    const handleClick = () => { jump(); };
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('click', handleClick);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('click', handleClick);
-    };
-  }, []);
-
-  // Jump function
   const jump = () => {
-    const gameState = gameStateRef.current;
-    const cat = gameState.cat;
-    
-    // Check if cat is on any platform
-    let currentPlatformIndex = -1;
-    let canJump = false;
-    
-    for (let i = 0; i < gameState.platforms.length; i++) {
-      let p = gameState.platforms[i];
-      let rotatedAngle = p.angle + gameState.moonRotation;
-      let px = p.x * Math.cos(rotatedAngle);
-      let py = p.x * Math.sin(rotatedAngle);
-      let d = Math.sqrt((cat.x - px) ** 2 + (cat.y - py) ** 2);
-      
-      // If cat is close to this platform and not moving much vertically
-      if (d < 50 && Math.abs(cat.vy) < 3) {
-        canJump = true;
-        currentPlatformIndex = i;
-        break;
-      }
-    }
-    
-    if (canJump && currentPlatformIndex !== -1) {
-      // Jump vertically
-      gameState.cat.vy = gameState.jumpForce;
-      
-      // Calculate target platform (next in sequence)
-      let nextPlatformIndex = (currentPlatformIndex + 1) % gameState.platforms.length;
-      let nextPlatform = gameState.platforms[nextPlatformIndex];
-      
-      // Predict where the next platform will be when cat lands
-      let jumpTime = Math.abs(gameState.jumpForce * 2 / gameState.gravity); // Rough jump duration
-      let futureRotation = gameState.moonRotation + (0.001 + score * 0.00005) * jumpTime * 60; // Updated to match slower rotation
-      
-      let targetAngle = nextPlatform.angle + futureRotation;
-      let targetX = nextPlatform.x * Math.cos(targetAngle);
-      
-      // Set horizontal velocity to reach target platform
-      let deltaX = targetX - cat.x;
-      gameState.cat.vx = deltaX * 0.08; // Much reduced for shorter jumps
-      
-      // Update last platform index when jumping successfully
-      setLastPlatformIndex(currentPlatformIndex);
-      
-      setScore(prev => prev + 1);
-    }
-  };
-  // Check if cat is on platform
-  const onPlatform = () => {
-    const gameState = gameStateRef.current;
-    const cat = gameState.cat;
-    for (let p of gameState.platforms) {
-      // Calculate platform position considering rotation
-      let rotatedAngle = p.angle + gameState.moonRotation;
-      let px = p.x * Math.cos(rotatedAngle);
-      let py = p.x * Math.sin(rotatedAngle);
-      let d = Math.sqrt((cat.x - px) ** 2 + (cat.y - py) ** 2);
-      // Check if cat is close enough to platform and falling down
-      if (d < 35 && cat.vy >= 0 && cat.y >= py - 10) {
-        // Land the cat on the platform
-        cat.y = py - 5;
-        cat.vy = 0;
-        return true;
-      }
-    }
-    return false;
+    const game = gameRef.current;
+    if (!game || game.jumping) return;
+    game.jumping = true;
+    game.progress = 0;
+    game.from.copy(game.cat.position);
+    game.to.copy(game.platforms[(game.platformIndex + 1) % game.platforms.length].position);
+    game.to.y += .48;
+    setStarted(true);
   };
 
-  // Animation loop
   useEffect(() => {
-    let animationId;
+    const THREE = window.THREE;
+    const mount = mountRef.current;
+    if (!THREE || !mount) return;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090d22, .018);
+    const camera = new THREE.PerspectiveCamera(42, mount.clientWidth / mount.clientHeight, .1, 100);
+    camera.position.set(0, 8.5, 17);
+    camera.lookAt(0, 1.2, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    mount.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xabbcff, 0x171329, 1.7));
+    const key = new THREE.DirectionalLight(0xffe5c1, 3.2);
+    key.position.set(-6, 10, 7); key.castShadow = true; key.shadow.mapSize.set(1024,1024); scene.add(key);
+    const rim = new THREE.PointLight(0x8b79ff, 35, 24); rim.position.set(5,3,-5); scene.add(rim);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starPositions = [];
+    for (let i=0;i<850;i++) {
+      const r = 18 + Math.random()*28;
+      const a = Math.random()*Math.PI*2;
+      starPositions.push(Math.cos(a)*r, (Math.random()-.5)*28, Math.sin(a)*r-8);
+    }
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPositions,3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xdde5ff,size:.075,transparent:true,opacity:.9}));
+    scene.add(stars);
+
+    const moon = new THREE.Group(); scene.add(moon);
+    const moonMat = new THREE.MeshStandardMaterial({color:0x858ca9, roughness:1, metalness:.04});
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(2.1,48,36), moonMat);
+    globe.position.set(0,.1,0); globe.receiveShadow = true; globe.castShadow = true; moon.add(globe);
+    for(let i=0;i<18;i++) {
+      const a = i*2.4, r = .45 + (i%5)*.27;
+      const crater = new THREE.Mesh(new THREE.CircleGeometry(.12+(i%3)*.07,20), new THREE.MeshStandardMaterial({color:0x59617c,roughness:1}));
+      crater.position.set(Math.cos(a)*r, .1+Math.sin(a)*r, 1.98);
+      crater.scale.set(1, .72, 1); moon.add(crater);
+    }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.45,.018,8,120), new THREE.MeshBasicMaterial({color:0x9b91ff,transparent:true,opacity:.45}));
+    halo.rotation.x = Math.PI/2.4; halo.position.y = -.1; moon.add(halo);
+
+    const platforms = [];
+    const platformGroup = new THREE.Group(); scene.add(platformGroup);
+    for(let i=0;i<8;i++) {
+      const angle = i*Math.PI/4;
+      const p = new THREE.Group();
+      const rock = new THREE.Mesh(new THREE.CylinderGeometry(.9,.78,.28,7,1), new THREE.MeshStandardMaterial({color:i%2?0x8b91b3:0xa4a5c8,roughness:.9}));
+      rock.castShadow = true; rock.receiveShadow = true; p.add(rock);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(.82,.86,.08,7), new THREE.MeshStandardMaterial({color:0xc4c4df,roughness:.8}));
+      top.position.y=.16; top.castShadow=true; p.add(top);
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(.72,.018,6,32), new THREE.MeshBasicMaterial({color:0xb7a1ff,transparent:true,opacity:.65}));
+      glow.rotation.x=Math.PI/2; glow.position.y=.22; p.add(glow);
+      p.position.set(Math.cos(angle)*4.15, .25+Math.sin(i*1.7)*.25, Math.sin(angle)*4.15);
+      platformGroup.add(p); platforms.push(p);
+    }
+
+    const cat = makeCat(THREE); cat.position.copy(platforms[0].position); cat.position.y += .48; scene.add(cat);
+    const groundGlow = new THREE.Mesh(new THREE.CircleGeometry(7.5,64), new THREE.MeshBasicMaterial({color:0x332c70,transparent:true,opacity:.16,side:THREE.DoubleSide}));
+    groundGlow.rotation.x=-Math.PI/2; groundGlow.position.y=-2.15; scene.add(groundGlow);
+
+    const game = {cat,platforms,jumping:false,progress:0,platformIndex:0,from:new THREE.Vector3(),to:new THREE.Vector3(),rotation:0};
+    gameRef.current = game;
+    let frame = 0, raf;
     const animate = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const gameState = gameStateRef.current;
-      gameState.frameCount++;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Background
-      for (let i = 0; i <= canvas.height; i++) {
-        let inter = i / canvas.height;
-        let r = Math.floor(25 * (1 - inter) + 10 * inter);
-        let g = Math.floor(25 * (1 - inter) + 10 * inter);
-        let b = Math.floor(60 * (1 - inter) + 25 * inter);
-        ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(canvas.width, i);
-        ctx.stroke();
-      }
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-
-      // Twinkling emojis (smaller)
-      gameState.stars.forEach(star => {
-        star.twinkle += star.twinkleSpeed;
-        let alpha = 0.5 + 0.5 * Math.sin(star.twinkle);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = `${star.size * 16}px Arial`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        if (star.emoji === '🧚') {
-          ctx.translate(Math.sin(star.twinkle * 2) * 8, Math.cos(star.twinkle * 1.5) * 5);
-          ctx.fillStyle = `rgba(255, 150, 255, ${alpha})`;
-          ctx.shadowColor = `rgba(255, 150, 255, ${alpha})`;
-          ctx.shadowBlur = 10;
-        } else {
-          ctx.fillStyle = `rgba(255, 255, 200, ${alpha})`;
-          ctx.shadowColor = `rgba(255, 255, 200, ${alpha})`;
-          ctx.shadowBlur = 5;
-        }
-        ctx.fillText(star.emoji, star.x, star.y);
-        ctx.restore();
-      });
-
-      // Moon symbol at center
-      ctx.save();
-      ctx.fillStyle = '#e6e6fa';
-      ctx.shadowColor = '#e6e6fa';
-      ctx.shadowBlur = 20;
-      ctx.font = '96px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('☽ ◯ ☾', 0, 0);
-      ctx.restore();
-
-      // Draw circular platforms
-      ctx.save();
-      ctx.rotate(gameState.moonRotation);
-      gameState.platforms.forEach(platform => {
-        let px = platform.x * Math.cos(platform.angle);
-        let py = platform.x * Math.sin(platform.angle);
-        ctx.fillStyle = 'rgba(200, 200, 255, 180)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 100)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(px, py, 30, 0, Math.PI * 2); // Bigger platforms for easier landing
-        ctx.fill();
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      // Update cat
-      const cat = gameState.cat;
-      cat.vy += gameState.gravity;
-      cat.y += cat.vy;
-      cat.x += cat.vx;
-      
-      // Apply air resistance to horizontal movement
-      cat.vx *= 0.97; // Less air resistance for better movement
-      
-      // Check platform collision and landing
-      let onPlatformNow = false;
-      for (let p of gameState.platforms) {
-        let rotatedAngle = p.angle + gameState.moonRotation;
-        let px = p.x * Math.cos(rotatedAngle);
-        let py = p.x * Math.sin(rotatedAngle);
-        let d = Math.sqrt((cat.x - px) ** 2 + (cat.y - py) ** 2);
-        
-        // Much easier collision detection with bigger radius
-        if (d < 45 && cat.vy >= -3 && cat.y >= py - 25 && cat.y <= py + 20) {
-          // Snap cat to platform
-          cat.x = px;
-          cat.y = py - 8; // Position cat slightly above platform
-          cat.vy = 0;
-          cat.vx = 0; // Stop horizontal movement when landing
-          onPlatformNow = true;
-          break;
+      raf = requestAnimationFrame(animate); frame++;
+      game.rotation += .0015;
+      platformGroup.rotation.y = Math.sin(game.rotation)*.12;
+      moon.rotation.y += .0007;
+      stars.rotation.y -= .00008;
+      cat.position.y = game.jumping ? cat.position.y : platforms[game.platformIndex].position.y + .48 + Math.sin(frame*.055)*.035;
+      cat.rotation.z = Math.sin(frame*.045)*.035;
+      if(cat.userData.tail) cat.userData.tail.rotation.x = Math.sin(frame*.08)*.18;
+      if(game.jumping) {
+        game.progress = Math.min(1, game.progress + .018);
+        const t = game.progress;
+        cat.position.lerpVectors(game.from,game.to,t);
+        cat.position.y += Math.sin(t*Math.PI)*2.25;
+        cat.rotation.z = Math.sin(t*Math.PI)*-.18;
+        if(t>=1) {
+          game.jumping=false;
+          game.platformIndex=(game.platformIndex+1)%platforms.length;
+          cat.position.copy(platforms[game.platformIndex].position); cat.position.y += .48;
+          setScore(s=>{const next=s+1;if(next%10===0){setDust(Math.floor(next/10));setToast("MOONDUST BONUS ✨");window.setTimeout(()=>setToast(""),1100);}return next;});
         }
       }
-      
-      // Reset if cat falls too far
-      if (cat.y > canvas.height / 2 || Math.sqrt(cat.x ** 2 + cat.y ** 2) > 400) {
-        // Reduce lives instead of resetting score immediately
-        setLives(prev => {
-          const newLives = prev - 1;
-          if (newLives <= 0) {
-            // Reset everything when out of lives
-            setScore(0);
-            setMoonDustBeam(0);
-            setLastPlatformIndex(0); // Reset to first platform
-            return 5; // Reset lives to 5
-          }
-          return newLives;
-        });
-        
-        // Reset cat to last successful platform position
-        let lastPlatform = gameState.platforms[lastPlatformIndex];
-        let resetAngle = lastPlatform.angle + gameState.moonRotation;
-        cat.x = lastPlatform.x * Math.cos(resetAngle);
-        cat.y = lastPlatform.x * Math.sin(resetAngle) - 8;
-        cat.vy = 0;
-        cat.vx = 0;
-      }
-
-      // Draw cat
-      ctx.fillStyle = '#38BDF8';
-      ctx.beginPath();
-      ctx.arc(cat.x, cat.y, cat.r / 2, 0, Math.PI * 2);
-      ctx.fill();
-      
-      ctx.fillStyle = 'black';
-      ctx.beginPath();
-      ctx.arc(cat.x - 5, cat.y - 5, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cat.x + 5, cat.y - 5, 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Update moon rotation
-      gameState.moonRotation += 0.001 + score * 0.00005; // Slower rotation for easier gameplay
-
-      // Score display
-      ctx.fillStyle = '#ffff96';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.font = 'bold 20px Arial';
-      ctx.fillText(`Score: ${score}`, -canvas.width / 2 + 20, -canvas.height / 2 + 20);
-
-      // Lives display
-      ctx.fillStyle = '#ff6b6b';
-      ctx.shadowColor = '#ff6b6b';
-      ctx.shadowBlur = 5;
-      ctx.font = 'bold 18px Arial';
-      ctx.fillText(`❤️ Lives: ${lives}`, -canvas.width / 2 + 20, -canvas.height / 2 + 50);
-
-      // Brownie points (MoonDustBeam) - every 10 points
-      let currentBeams = Math.floor(score / 10);
-      if (currentBeams > moonDustBeam && score > 0) {
-        setMoonDustBeam(currentBeams);
-        setShowBeam(true);
-        setBeamTimer(180);
-      }
-      
-      // Also update MoonDustBeam if it's behind the current score (for lives system)
-      if (moonDustBeam < Math.floor(score / 10)) {
-        setMoonDustBeam(Math.floor(score / 10));
-      }
-      if (showBeam && beamTimer > 0) {
-        setBeamTimer(prev => prev - 1);
-        let alpha = beamTimer < 60 ? beamTimer / 60 : 1;
-        let pulseScale = 1 + Math.sin(gameState.frameCount * 0.2) * 0.1;
-        let sparkleOffset = Math.sin(gameState.frameCount * 0.15) * 10;
-        ctx.save();
-        ctx.translate(0, sparkleOffset);
-        ctx.scale(pulseScale, pulseScale);
-        ctx.globalAlpha = alpha * 0.8;
-        ctx.fillStyle = 'rgba(255, 215, 0, 1)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 1)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-200, -50, 400, 100, 20);
-        ctx.fill();
-        ctx.stroke();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = '#8a2be2';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = 'bold 24px Arial';
-        ctx.fillText('🌙✨🧚MoonDustBeam🌙✨🧚', 0, -10);
-        ctx.font = '20px Arial';
-        ctx.fillStyle = '#ff1493';
-        ctx.fillText('⭐ MoonDustBeamcharger ⭐', 0, 20);
-        ctx.font = '16px Arial';
-        ctx.fillStyle = '#00bfff';
-        ctx.fillText('✨ moondustBeamcharger ✨', 0, 45);
-        ctx.restore();
-        for (let i = 0; i < 8; i++) {
-          let angle = (gameState.frameCount * 0.05 + i * Math.PI / 4);
-          let x = Math.cos(angle) * (80 + Math.sin(gameState.frameCount * 0.1) * 20);
-          let y = Math.sin(angle) * (40 + Math.cos(gameState.frameCount * 0.08) * 15);
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(gameState.frameCount * 0.1 + i);
-          ctx.globalAlpha = alpha * 0.8;
-          ctx.font = `${16 + Math.sin(gameState.frameCount * 0.2 + i) * 4}px Arial`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#ffffff';
-          if (i % 2 === 0) {
-            ctx.fillText('⭐', 0, 0);
-          } else {
-            ctx.fillText('✨', 0, 0);
-          }
-          ctx.restore();
-        }
-        if (beamTimer <= 0) {
-          setShowBeam(false);
-        }
-      }
-      // MoonDustBeam counter
-      ctx.save();
-      ctx.fillStyle = '#ffff99'; // Light yellow
-      ctx.shadowColor = '#ffff99';
-      ctx.shadowBlur = 8;
-      ctx.font = 'bold 17px Arial'; // Increased font size by 1
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.fillText(`🌙✨🧚MoonDustBeam🌙✨🧚: ${moonDustBeam}`, canvas.width / 2 - 10, -canvas.height / 2 + 30); // Moved down by one line
-      ctx.restore();
-      ctx.restore();
-
-      animationId = requestAnimationFrame(animate);
+      renderer.render(scene,camera);
     };
-    animationId = requestAnimationFrame(animate);
-    return () => { if (animationId) cancelAnimationFrame(animationId); };
-  }, [score, moonDustBeam, showBeam, beamTimer, lives, lastPlatformIndex]);
+    animate();
+
+    const resize = () => {
+      const w=mount.clientWidth,h=mount.clientHeight;
+      camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+    };
+    window.addEventListener("resize",resize);
+    return () => {
+      cancelAnimationFrame(raf); window.removeEventListener("resize",resize);
+      renderer.dispose(); mount.removeChild(renderer.domElement);
+      scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
+      gameRef.current=null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = e => { if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump();} };
+    window.addEventListener("keydown",onKey);
+    return ()=>window.removeEventListener("keydown",onKey);
+  }, []);
 
   return (
-    <div style={{ margin: 0, overflow: 'hidden', background: 'linear-gradient(135deg, #1a1a3a 0%, #0f0f1f 100%)' }}>
-      {/* Sparkly title */}
-      <div
-        style={{
-          position: 'fixed',
-          top: 20,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 99999,
-          fontFamily: 'Arial, sans-serif',
-          fontSize: '2.4em',
-          fontWeight: 'bold',
-          textAlign: 'center',
-          color: '#fff',
-          background: 'rgba(0, 0, 0, 0.3)',
-          padding: '10px 20px',
-          borderRadius: 15,
-          textShadow: '0 0 10px #ff69b4, 0 0 20px #ff1493, 0 0 30px #ff69b4, 0 0 40px #ff1493, 0 0 50px #ff69b4, 0 0 60px #ff1493',
-          animation: 'sparkle 2s ease-in-out infinite alternate, glow 3s ease-in-out infinite',
-          letterSpacing: 3,
-          pointerEvents: 'none',
-          border: '2px solid rgba(255, 105, 180, 0.5)',
-        }}
-      >
-        🌙✨🧚Moon Dust Odyssey 🧚✨🌙
+    <div className="odyssey" onPointerDown={e=>{if(e.target===e.currentTarget)jump();}}>
+      <style>{STYLE}</style>
+      <div ref={mountRef} style={{position:"absolute",inset:0}} />
+      <div className="hud">
+        <div className="stat"><small>Score</small><strong>{score}</strong></div>
+        <div className="brand"><h1>☾ MOON DUST ODYSSEY</h1><p>A little leap across the lunar skies</p></div>
+        <div className="stat"><small>Dust shards</small><strong>✧ {dust}</strong></div>
       </div>
-      
-      <canvas
-        ref={canvasRef}
-        style={{
-          display: 'block',
-          margin: '0 auto',
-          position: 'relative',
-          zIndex: 1,
-          cursor: 'pointer'
-        }}
-      />
+      {toast && <div className="toast">{toast}</div>}
+      <div className="bottom">
+        <div className="hint">{started ? "Keep leaping • Land on the next glowing platform" : "Your tiny astronaut is ready. Make the first leap!"} · SPACE / ↑ / TAP</div><br/>
+        <button className="jump" onClick={jump}>JUMP ✦</button>
+      </div>
     </div>
   );
 }
