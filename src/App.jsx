@@ -78,7 +78,19 @@ export default function App() {
   useEffect(() => {
     const THREE = window.THREE;
     const mount = mountRef.current;
-    if (!THREE || !mount) return;
+    if (!mount) return;
+    if (!THREE) {
+      mount.innerHTML = '<div style="display:grid;place-items:center;width:100%;height:100%;padding:32px;color:#f7f2ff;text-align:center;font:16px system-ui;background:#090d22">The 3D engine could not load. Check your internet connection and refresh this preview.</div>';
+      return;
+    }
+    try {
+      const testCanvas = document.createElement("canvas");
+      const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
+      if (!gl) throw new Error("WebGL is unavailable");
+    } catch (error) {
+      mount.innerHTML = '<div style="display:grid;place-items:center;width:100%;height:100%;padding:32px;color:#f7f2ff;text-align:center;font:16px system-ui;background:#090d22">This browser or device does not currently support WebGL, which Moon Dust Odyssey needs for its 3D world.</div>';
+      return;
+    }
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x090d22, .018);
