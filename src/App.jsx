@@ -191,7 +191,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="odyssey" onPointerDown={e=>{if(e.target===e.currentTarget)jump();}}>
+    <div className="odyssey" onPointerDown={()=>jump()}>
       <style>{STYLE}</style>
       <div ref={mountRef} style={{position:"absolute",inset:0}} />
       <div className="hud">
