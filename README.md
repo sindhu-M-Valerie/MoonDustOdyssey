@@ -1,21 +1,28 @@
 # 🌙 Moon Dust Odyssey
 
-A whimsical 3D lunar platform-jumping game built with React and Three.js.
+A stylized 3D lunar adventure platformer built with React and Three.js.
 
-## Current experience
+## Current development build
 
-- A real-time 3D scene rendered with WebGL.
-- A stylized, mesh-built explorer cat with a gently animated tail and idle motion.
-- A cratered moon, glowing orbital accents, dimensional lunar platforms, stars, and layered lighting.
-- Jumping between platforms with keyboard, pointer/tap, or the on-screen Jump button.
-- Score awarded only after a successful landing; collect a MoonDust shard bonus every 10 landings.
-- Responsive full-screen layout for desktop and mobile previews.
+- Full-screen WebGL scene with cinematic tone mapping, layered lighting, fog, a deep starfield, and drifting space motes.
+- More detailed explorer cat with layered fur, face details, paws, whiskers, and an animated tail.
+- Varied dimensional platforms with glowing rims and floating crystals.
+- A cratered central moon with orbital halo effects.
+- Sector progression: every 8 successful landings unlocks a new lunar region, with distinct palettes and atmosphere:
+  - Lunar Gardens
+  - Crystal Caverns
+  - Solar Wastelands
+  - The Void
+- Score and star-dust counters, sector progress bar, and level-unlock announcements.
+- Camera movement that follows the explorer during jumps.
+- Keyboard, pointer/tap, and on-screen controls.
 
 ## Controls
 
-- **Space** or **↑** — jump to the next platform.
-- **Tap/click** the scene or press **JUMP** — jump.
-- Landings advance the score; the MoonDust counter increases every 10 successful jumps.
+- **Space** or **↑** — leap to the next platform.
+- **Tap/click** the open scene or press **LEAP** — leap.
+
+Every successful landing advances the score. Every 8 landings unlocks the next sector.
 
 ## Run locally
 
@@ -24,7 +31,7 @@ npm install
 npm start
 ```
 
-The current prototype loads the Three.js 0.159 browser build from cdnjs. An internet connection is required for the 3D engine to load.
+The current build loads Three.js 0.159 from cdnjs, so an internet connection is required for the 3D engine.
 
 ## Production build
 
@@ -32,11 +39,11 @@ The current prototype loads the Three.js 0.159 browser build from cdnjs. An inte
 npm run build
 ```
 
-## Project
+## Technology
 
 - React 18
 - Create React App
 - Three.js 0.159
-- GitHub Pages deployment from `main`
+- GitHub Pages
 
-The 3D redesign is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The original `main` branch remains the published version until the redesign has been tested and reviewed.
+The redesigned game is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The published `main` branch remains untouched while the new experience is developed and tested.
