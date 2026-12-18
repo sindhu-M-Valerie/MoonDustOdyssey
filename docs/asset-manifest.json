@@ -1,10 +1,10 @@
 {
   "files": {
-    "main.js": "/MoonDustOdyssey/static/js/main.afe28be3.js",
+    "main.js": "/MoonDustOdyssey/static/js/main.d9ea81aa.js",
     "index.html": "/MoonDustOdyssey/index.html",
-    "main.afe28be3.js.map": "/MoonDustOdyssey/static/js/main.afe28be3.js.map"
+    "main.d9ea81aa.js.map": "/MoonDustOdyssey/static/js/main.d9ea81aa.js.map"
   },
   "entrypoints": [
-    "static/js/main.afe28be3.js"
+    "static/js/main.d9ea81aa.js"
   ]
 }
