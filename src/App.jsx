@@ -93,7 +93,29 @@ export default function App(){
     const lunarBackground=loadImage("lunar-gardens-background.png");
     const phaseImages=PHASE_ASSETS.map(loadImage);
     const catImages=Object.fromEntries(Object.entries(CAT_ASSETS).map(([pose,name])=>[pose,loadImage(name)]));
-    const makePlatforms=()=>{W.platforms=[];const base=W.h-125;W.platforms.push({x:W.w*.5,y:base,phase:4,idx:0,rot:0});for(let i=1;i<18;i++){const prev=W.platforms[i-1];W.platforms.push({x:Math.max(75,Math.min(W.w-75,prev.x+(Math.random()-.5)*W.w*.55)),y:base-i*(105+Math.random()*32),phase:(i-1)%8,idx:i,rot:Math.random()*.5});}W.cat.x=W.platforms[0].x;W.cat.y=base-30;W.cat.vx=0;W.cat.vy=0;W.cat.grounded=true;W.support=W.platforms[0];W.cam=0;};
+    const makePlatforms=()=>{
+      W.platforms=[];
+      const base=W.h-125;
+      W.platforms.push({x:W.w*.5,y:base,phase:4,idx:0,rot:0});
+      for(let i=1;i<18;i++){
+        const prev=W.platforms[i-1];
+        const horizontalRange=W.w*.32;
+        W.platforms.push({
+          x:Math.max(58,Math.min(W.w-58,prev.x+(Math.random()-.5)*horizontalRange)),
+          y:base-i*(72+Math.random()*18),
+          phase:(i-1)%8,
+          idx:i,
+          rot:Math.random()*.5
+        });
+      }
+      W.cat.x=W.platforms[0].x;
+      W.cat.y=base-30;
+      W.cat.vx=0;
+      W.cat.vy=0;
+      W.cat.grounded=true;
+      W.support=W.platforms[0];
+      W.cam=0;
+    };
     makePlatforms();
     const burst=(x,y,color)=>{for(let i=0;i<18;i++)W.particles.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:35+Math.random()*20,color});};
     const jump=()=>{
@@ -173,7 +195,7 @@ export default function App(){
     const update=dt=>{
       if(!W.started||W.dead)return;
       const c=W.cat;const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;
-      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<43){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
+      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<68){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
       if(left||right){
         W.autoTarget=null;
         if(left){c.vx-=.55*dt;c.dir=-1;}
@@ -186,8 +208,8 @@ export default function App(){
       c.vx*=Math.pow(.88,dt);c.vx=Math.max(-6,Math.min(6,c.vx));c.x+=c.vx*dt;
       if(c.x<24){c.x=24;c.vx=Math.abs(c.vx)*.45;}if(c.x>W.w-24){c.x=W.w-24;c.vx=-Math.abs(c.vx)*.45;}
       const oldY=c.y;if(!c.grounded){c.vy+=.48*dt;c.y+=c.vy*dt;}
-      if(!c.grounded&&c.vy>0){for(const p of W.platforms){if(oldY+25<=p.y-5&&c.y+25>=p.y-5&&Math.abs(c.x-p.x)<52){c.y=p.y-30;c.vy=0;c.grounded=true;W.support=p;c.pose="land";W.autoTarget=null;burst(c.x,c.y+28,LIGHT());W.score++;setScore(W.score);if(W.score%5===0){W.dust++;setDust(W.dust);}const nextLevel=Math.floor(W.score/8)+1;if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}break;}}}
-      if(c.grounded){c.pose="idle";const below=W.platforms.filter(p=>p.y>c.y+80).sort((a,b)=>a.y-b.y)[0];if(below&&W.platforms[W.platforms.length-1].y>W.cam+W.h+100){const topY=Math.min(...W.platforms.map(p=>p.y));W.platforms=W.platforms.filter(p=>p.y<W.cam+W.h+180);for(let i=0;i<5;i++){const last=W.platforms[W.platforms.length-1];W.platforms.push({x:Math.max(65,Math.min(W.w-65,last.x+(Math.random()-.5)*W.w*.52)),y:last.y-115-Math.random()*25,phase:(W.score+i)%8,idx:W.score+i,rot:Math.random()*.5});}}}
+      if(!c.grounded&&c.vy>0){for(const p of W.platforms){if(oldY+25<=p.y-5&&c.y+25>=p.y-5&&Math.abs(c.x-p.x)<68){c.y=p.y-30;c.vy=0;c.grounded=true;W.support=p;c.pose="land";W.autoTarget=null;burst(c.x,c.y+28,LIGHT());W.score++;setScore(W.score);if(W.score%5===0){W.dust++;setDust(W.dust);}const nextLevel=Math.floor(W.score/8)+1;if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}break;}}}
+      if(c.grounded){c.pose="idle";const below=W.platforms.filter(p=>p.y>c.y+80).sort((a,b)=>a.y-b.y)[0];if(below&&W.platforms[W.platforms.length-1].y>W.cam+W.h+100){W.platforms=W.platforms.filter(p=>p.y<W.cam+W.h+180);for(let i=0;i<5;i++){const last=W.platforms[W.platforms.length-1];W.platforms.push({x:Math.max(58,Math.min(W.w-58,last.x+(Math.random()-.5)*W.w*.32)),y:last.y-72-Math.random()*18,phase:(W.score+i)%8,idx:W.score+i,rot:Math.random()*.5});}}}
       const target=Math.min(0,c.y-W.h*.62);W.cam+=(target-W.cam)*.09;
       if(c.y-W.cam>W.h+120){W.lives--;setLives(W.lives);if(W.lives<=0){W.dead=true;setMessage("THE STARS CAN WAIT · TAP TO TRY AGAIN");}else{const p=W.platforms.filter(p=>p.y>W.cam+W.h*.4).sort((a,b)=>a.y-b.y)[0]||W.platforms[0];c.x=p.x;c.y=p.y-30;c.vx=0;c.vy=0;c.grounded=true;W.support=p;W.cam=Math.min(0,p.y-W.h*.7);setMessage("A LITTLE STARDUST RESET");setTimeout(()=>setMessage(""),1100);}}
     };
@@ -195,7 +217,10 @@ export default function App(){
     const loop=time=>{raf=requestAnimationFrame(loop);const dt=Math.min(2.2,(time-last)/16.67||1);last=time;frame++;update(dt);render(time);};raf=requestAnimationFrame(loop);
     return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",resize);window.removeEventListener("keydown",onKey);window.removeEventListener("keyup",onUp);canvas.removeEventListener("pointerdown",onTap);};
   },[]);
-  const leap=()=>{const ev=new KeyboardEvent("keydown",{key:" ",code:"Space"});window.dispatchEvent(ev);};
+  const leap=()=>{window.dispatchEvent(new KeyboardEvent("keydown",{key:" ",code:"Space"}));};
+  const pressDirection=(key,pressed)=>{
+    window.dispatchEvent(new KeyboardEvent(pressed?"keydown":"keyup",{key,code:key}));
+  };
   const L=LEVELS[(level-1)%LEVELS.length];
   return <div style={{position:"relative",width:"100%",height:"100%",overflow:"hidden",background:"#090d24",color:"#fff",fontFamily:"Inter,system-ui,sans-serif"}}>
     <canvas ref={canvasRef} style={{display:"block",width:"100%",height:"100%",touchAction:"none"}}/>
@@ -209,6 +234,24 @@ export default function App(){
       <div style={{display:"inline-block",padding:"8px 14px",borderRadius:99,background:"#10172dbb",border:"1px solid #ffffff25",fontSize:11,color:"#e6e4ff"}}>← → MOVE　·　SPACE / ↑ LEAP　·　LAND ON THE MOON PHASES</div>
       <div style={{fontSize:9,color:"#aaaed0",marginTop:7}}>Collect stardust · Reach 8 leaps to discover the next celestial world</div>
     </div>
-    <button onClick={leap} style={{position:"absolute",right:20,bottom:74,border:0,borderRadius:50,width:72,height:72,background:"linear-gradient(145deg,#fff0b5,#c7a9ff)",color:"#21183c",fontWeight:900,letterSpacing:".06em",boxShadow:"0 5px 28px #bca5ff66",touchAction:"manipulation"}}>LEAP</button>
+    <div style={{position:"absolute",left:16,bottom:"max(18px,env(safe-area-inset-bottom))",display:"flex",gap:12,zIndex:3}}>
+      {[
+        {label:"←",key:"ArrowLeft"},
+        {label:"→",key:"ArrowRight"}
+      ].map(control=><button
+        key={control.key}
+        aria-label={control.key==="ArrowLeft"?"Move left":"Move right"}
+        onPointerDown={event=>{event.preventDefault();pressDirection(control.key,true);}}
+        onPointerUp={()=>pressDirection(control.key,false)}
+        onPointerCancel={()=>pressDirection(control.key,false)}
+        onPointerLeave={()=>pressDirection(control.key,false)}
+        style={{border:"1px solid #ffffff55",borderRadius:"50%",width:"clamp(58px,16vw,76px)",height:"clamp(58px,16vw,76px)",background:"#111832dd",color:"#fff",fontSize:28,touchAction:"none",userSelect:"none"}}
+      >{control.label}</button>)}
+    </div>
+    <button
+      onPointerDown={event=>{event.preventDefault();leap();}}
+      aria-label="Leap"
+      style={{position:"absolute",right:16,bottom:"max(18px,env(safe-area-inset-bottom))",border:"1px solid #ffffff55",borderRadius:"50%",width:"clamp(68px,18vw,86px)",height:"clamp(68px,18vw,86px)",background:"linear-gradient(145deg,#fff0b5,#c7a9ff)",color:"#21183c",fontWeight:900,letterSpacing:".06em",boxShadow:"0 5px 28px #bca5ff66",touchAction:"none",zIndex:3,userSelect:"none"}}
+    >LEAP</button>
   </div>;
 }
