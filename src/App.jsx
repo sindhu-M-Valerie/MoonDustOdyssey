@@ -80,29 +80,42 @@ function drawCat(ctx,x,y,scale,pose,frame,dir=1){
 
 export default function App(){
   const canvasRef=useRef(null),gameRef=useRef(null);
-  const [score,setScore]=useState(0),[level,setLevel]=useState(1),[dust,setDust]=useState(0),[lives,setLives]=useState(3),[message,setMessage]=useState("TAP LEAP TO BEGIN");
+  const [score,setScore]=useState(0),[level,setLevel]=useState(1),[dust,setDust]=useState(0),[lives,setLives]=useState(3),[points,setPoints]=useState(0),[bonusMessage,setBonusMessage]=useState(""),[message,setMessage]=useState("TAP LEAP TO BEGIN");
   useEffect(()=>{
     const canvas=canvasRef.current,ctx=canvas.getContext("2d");let raf,frame=0,last=0,keys={};
-    const W={w:innerWidth,h:innerHeight,dpr:1,cam:0,cat:{x:0,y:0,vx:0,vy:0,pose:"idle",grounded:true,dir:1},platforms:[],particles:[],stars:[],score:0,level:1,dust:0,lives:3,dead:false,started:false};
+    const W={w:innerWidth,h:innerHeight,dpr:1,cam:0,cat:{x:0,y:0,vx:0,vy:0,pose:"idle",grounded:true,dir:1},platforms:[],particles:[],stars:[],score:0,level:1,dust:0,lives:3,points:0,dead:false,started:false,assetsReady:false};
     gameRef.current=W;
     const resize=()=>{W.w=innerWidth;W.h=innerHeight;W.dpr=Math.min(devicePixelRatio||1,2);canvas.width=W.w*W.dpr;canvas.height=W.h*W.dpr;canvas.style.width=W.w+"px";canvas.style.height=W.h+"px";ctx.setTransform(W.dpr,0,0,W.dpr,0,0);};
     resize();window.addEventListener("resize",resize);
     for(let i=0;i<180;i++)W.stars.push({x:Math.random()*W.w,y:Math.random()*W.h,z:.2+Math.random()*.8,r:.5+Math.random()*1.5,tw:Math.random()*6});
     const assetUrl=name=>`${process.env.PUBLIC_URL}/assets/moon-dust/${name}`;
-    const loadImage=name=>{const image=new Image();image.src=assetUrl(name);return image;};
-    const lunarBackground=loadImage("lunar-gardens-background.png");
-    const phaseImages=PHASE_ASSETS.map(loadImage);
-    const catImages=Object.fromEntries(Object.entries(CAT_ASSETS).map(([pose,name])=>[pose,loadImage(name)]));
+    const loadImage=name=>new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>resolve(null);
+      image.src=assetUrl(name);
+    });
+    let lunarBackground=null,phaseImages=[],catImages={};
+    Promise.all([
+      loadImage("lunar-gardens-background.png"),
+      ...PHASE_ASSETS.map(loadImage),
+      ...Object.entries(CAT_ASSETS).map(([,name])=>loadImage(name))
+    ]).then(results=>{
+      lunarBackground=results[0];
+      phaseImages=results.slice(1,9);
+      catImages=Object.fromEntries(Object.keys(CAT_ASSETS).map((pose,index)=>[pose,results[index+9]]));
+      W.assetsReady=Boolean(lunarBackground)&&phaseImages.every(Boolean)&&Object.values(catImages).every(Boolean);
+    });
     const makePlatforms=()=>{
       W.platforms=[];
       const base=W.h-125;
       W.platforms.push({x:W.w*.5,y:base,phase:4,idx:0,rot:0});
       for(let i=1;i<18;i++){
         const prev=W.platforms[i-1];
-        const horizontalRange=W.w*.32;
+        const horizontalRange=W.w*.22;
         W.platforms.push({
-          x:Math.max(58,Math.min(W.w-58,prev.x+(Math.random()-.5)*horizontalRange)),
-          y:base-i*(72+Math.random()*18),
+          x:Math.max(52,Math.min(W.w-52,prev.x+(Math.random()-.5)*horizontalRange)),
+          y:base-i*(58+Math.random()*12),
           phase:(i-1)%8,
           idx:i,
           rot:Math.random()*.5
@@ -119,7 +132,7 @@ export default function App(){
     makePlatforms();
     const burst=(x,y,color)=>{for(let i=0;i<18;i++)W.particles.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:35+Math.random()*20,color});};
     const jump=()=>{
-      if(W.dead){W.dead=false;W.lives=3;W.score=0;W.level=1;W.dust=0;makePlatforms();setScore(0);setLevel(1);setDust(0);setLives(3);setMessage("");return;}
+      if(W.dead){W.dead=false;W.lives=3;W.score=0;W.level=1;W.dust=0;W.points=0;makePlatforms();setScore(0);setLevel(1);setDust(0);setLives(3);setPoints(0);setBonusMessage("");setMessage("");return;}
       if(!W.started){W.started=true;setMessage("");}
       if(W.cat.grounded){
         const current=W.support||W.platforms.reduce((nearest,p)=>Math.abs(p.y-W.cat.y)<Math.abs(nearest.y-W.cat.y)?p:nearest,W.platforms[0]);
@@ -128,9 +141,9 @@ export default function App(){
           .sort((a,b)=>b.y-a.y)[0];
         W.autoTarget=next||null;
         if(next){
-          W.cat.vx=Math.max(-5.5,Math.min(5.5,(next.x-W.cat.x)/55));
+          W.cat.vx=Math.max(-4.5,Math.min(4.5,(next.x-W.cat.x)/35));
         }
-        W.cat.vy=-12.8;W.cat.grounded=false;W.cat.pose="jump";burst(W.cat.x,W.cat.y+25,"#bcecff");
+        W.cat.vy=-13.8;W.cat.grounded=false;W.cat.pose="jump";burst(W.cat.x,W.cat.y+25,"#bcecff");
       }
     };
     const onKey=e=>{if(["ArrowLeft","ArrowRight","Space","ArrowUp","a","d","A","D"].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==="Space"||e.key==="ArrowUp")jump();};
@@ -139,37 +152,54 @@ export default function App(){
     window.addEventListener("keydown",onKey);window.addEventListener("keyup",onUp);canvas.addEventListener("pointerdown",onTap);
     const drawBackground=(time)=>{
       const L=LEVELS[(W.level-1)%LEVELS.length];const bg=ctx.createLinearGradient(0,0,0,W.h);bg.addColorStop(0,L.sky);bg.addColorStop(1,"#080b20");ctx.fillStyle=bg;ctx.fillRect(0,0,W.w,W.h);
-      if(W.level===1&&lunarBackground.complete&&lunarBackground.naturalWidth){
+      if(W.assetsReady&&lunarBackground&&lunarBackground.naturalWidth){
         const scale=Math.max(W.w/lunarBackground.naturalWidth,W.h/lunarBackground.naturalHeight);
         const width=lunarBackground.naturalWidth*scale,height=lunarBackground.naturalHeight*scale;
         ctx.drawImage(lunarBackground,(W.w-width)/2,(W.h-height)/2,width,height);
+        if(W.level>1){
+          ctx.globalAlpha=.38;
+          ctx.fillStyle=L.haze;
+          ctx.fillRect(0,0,W.w,W.h);
+          ctx.globalAlpha=1;
+        }
+        if(W.level===2){
+          const cave=ctx.createLinearGradient(0,0,0,W.h);
+          cave.addColorStop(0,"#120a25f2");
+          cave.addColorStop(.18,"#24104455");
+          cave.addColorStop(1,"#08071a00");
+          ctx.fillStyle=cave;
+          ctx.fillRect(0,0,W.w,W.h);
+          ctx.fillStyle="#12091fee";
+          ctx.beginPath();
+          ctx.moveTo(0,0);ctx.lineTo(W.w*.16,0);ctx.lineTo(W.w*.12,W.h*.18);ctx.lineTo(W.w*.06,W.h*.42);ctx.lineTo(0,W.h*.52);ctx.closePath();ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(W.w,0);ctx.lineTo(W.w*.84,0);ctx.lineTo(W.w*.88,W.h*.18);ctx.lineTo(W.w*.94,W.h*.42);ctx.lineTo(W.w,W.h*.52);ctx.closePath();ctx.fill();
+          ctx.fillStyle="#79d7d6";
+          ctx.globalAlpha=.45;
+          for(let i=0;i<7;i++){
+            const x=(i+1)*W.w/8+(i%2)*18;
+            const y=W.h*(.16+(i%3)*.19);
+            ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-8,y+24);ctx.lineTo(x+8,y+24);ctx.closePath();ctx.fill();
+          }
+          ctx.globalAlpha=1;
+        }
       }
-      // painted nebula clouds
-      if(W.level!==1||!lunarBackground.complete||!lunarBackground.naturalWidth){
-        for(let i=0;i<4;i++){const x=W.w*(.12+i*.28)+Math.sin(time*.00015+i)*45,y=W.h*(.2+(i%2)*.27);const g=ctx.createRadialGradient(x,y,5,x,y,W.w*.3);g.addColorStop(0,L.haze+"55");g.addColorStop(1,L.haze+"00");ctx.fillStyle=g;ctx.fillRect(0,0,W.w,W.h);}
-      }
-      W.stars.forEach(s=>{let y=(s.y+(time*.008*s.z))%(W.h+10);ctx.globalAlpha=.35+.55*Math.sin(time*.002+s.tw)**2;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc((s.x-W.cat.x*.02*s.z+W.w)%W.w,y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-      // distant ringed planet
-      const px=W.w*.82,py=W.h*.22;ctx.save();ctx.translate(px,py);ctx.globalAlpha=.78;ctx.strokeStyle=L.glow+"66";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,65,18,-.25,0,Math.PI*2);ctx.stroke();const pg=ctx.createRadialGradient(-17,-20,3,0,0,48);pg.addColorStop(0,"#fff2e4");pg.addColorStop(1,L.planet);ctx.fillStyle=pg;ctx.beginPath();ctx.arc(0,0,39,0,Math.PI*2);ctx.fill();ctx.restore();
-      // shooting stars
-      for(let i=0;i<3;i++){const sx=((time*.12+i*W.w*.43)%(W.w+200))-100,sy=80+i*95;ctx.strokeStyle="#fff9";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-45,sy+20);ctx.stroke();}
     };
     const render=(time)=>{
       drawBackground(time);
       const L=LEVELS[(W.level-1)%LEVELS.length],cam=W.cam;
-      // far floating moon landscape
-      ctx.save();ctx.globalAlpha=.24;ctx.fillStyle=L.planet;ctx.beginPath();ctx.ellipse(W.w*.18,W.h+65, W.w*.45,130,0,Math.PI,Math.PI*2);ctx.fill();ctx.restore();
       W.platforms.forEach(p=>{
         const sy=p.y-cam;if(sy<-100||sy>W.h+100)return;
         const phaseImage=phaseImages[p.phase%phaseImages.length];
+        if(!W.assetsReady)return;
         ctx.save();
         ctx.translate(p.x,sy);
         ctx.rotate(Math.sin(time*.0007+p.idx)*.035);
-        if(W.level===1&&phaseImage.complete&&phaseImage.naturalWidth){
+        if(phaseImage){
+          if(W.level===2)ctx.filter="hue-rotate(58deg) saturate(.85) brightness(.9)";
           const width=104,height=width*phaseImage.naturalHeight/phaseImage.naturalWidth;
           ctx.drawImage(phaseImage,-width/2,-height/2,width,height);
-        }else{
-          const r=36;ctx.shadowColor=L.glow;ctx.shadowBlur=18;ctx.fillStyle="#252a49";ctx.beginPath();ctx.ellipse(0,12,43,13,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;drawMoon(ctx,0,-5,r,p.phase,L.glow,p.rot+time*.00012);
+          ctx.filter="none";
         }
         ctx.fillStyle="#fff";ctx.font="8px system-ui";ctx.textAlign="center";ctx.globalAlpha=.65;ctx.fillText(PHASES[p.phase],0,51);ctx.restore();
       });
@@ -179,15 +209,15 @@ export default function App(){
       if(!cat.grounded&&cat.vy>2)catPose="fall";
       else if(cat.grounded&&Math.abs(cat.vx)>1)catPose="run";
       const catImage=catImages[catPose]||catImages.idle;
-      if(W.level===1&&catImage.complete&&catImage.naturalWidth){
+      if(!W.assetsReady)return;
+      if(catImage){
         const width=88,height=width*catImage.naturalHeight/catImage.naturalWidth;
         ctx.save();
         ctx.translate(cat.x,screenY);
         ctx.scale(cat.dir,1);
+        if(W.level===2)ctx.filter="hue-rotate(28deg) saturate(.82)";
         ctx.drawImage(catImage,-width/2,-height+31,width,height);
         ctx.restore();
-      }else{
-        drawCat(ctx,cat.x,screenY,1.05,cat.pose,frame,cat.dir);
       }
       // lower-screen dust trail and soft vignette
       const vg=ctx.createRadialGradient(W.w/2,W.h/2,W.h*.25,W.w/2,W.h/2,W.w*.75);vg.addColorStop(0,"#0000");vg.addColorStop(1,"#03051688");ctx.fillStyle=vg;ctx.fillRect(0,0,W.w,W.h);
@@ -195,21 +225,37 @@ export default function App(){
     const update=dt=>{
       if(!W.started||W.dead)return;
       const c=W.cat;const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;
-      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<68){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
+      if(c.grounded&&W.support){if(Math.abs(c.x-W.support.x)<88){c.y=W.support.y-30;c.vy=0;}else{c.grounded=false;W.support=null;}}
       if(left||right){
         W.autoTarget=null;
         if(left){c.vx-=.55*dt;c.dir=-1;}
         if(right){c.vx+=.55*dt;c.dir=1;}
       }else if(!c.grounded&&W.autoTarget){
-        const desired=Math.max(-5.5,Math.min(5.5,(W.autoTarget.x-c.x)/18));
-        c.vx+=(desired-c.vx)*.08*dt;
+        const desired=Math.max(-4.5,Math.min(4.5,(W.autoTarget.x-c.x)/14));
+        c.vx+=(desired-c.vx)*.12*dt;
         if(desired!==0)c.dir=desired<0?-1:1;
       }
       c.vx*=Math.pow(.88,dt);c.vx=Math.max(-6,Math.min(6,c.vx));c.x+=c.vx*dt;
       if(c.x<24){c.x=24;c.vx=Math.abs(c.vx)*.45;}if(c.x>W.w-24){c.x=W.w-24;c.vx=-Math.abs(c.vx)*.45;}
-      const oldY=c.y;if(!c.grounded){c.vy+=.48*dt;c.y+=c.vy*dt;}
-      if(!c.grounded&&c.vy>0){for(const p of W.platforms){if(oldY+25<=p.y-5&&c.y+25>=p.y-5&&Math.abs(c.x-p.x)<68){c.y=p.y-30;c.vy=0;c.grounded=true;W.support=p;c.pose="land";W.autoTarget=null;burst(c.x,c.y+28,LIGHT());W.score++;setScore(W.score);if(W.score%5===0){W.dust++;setDust(W.dust);}const nextLevel=Math.floor(W.score/8)+1;if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}break;}}}
-      if(c.grounded){c.pose="idle";const below=W.platforms.filter(p=>p.y>c.y+80).sort((a,b)=>a.y-b.y)[0];if(below&&W.platforms[W.platforms.length-1].y>W.cam+W.h+100){W.platforms=W.platforms.filter(p=>p.y<W.cam+W.h+180);for(let i=0;i<5;i++){const last=W.platforms[W.platforms.length-1];W.platforms.push({x:Math.max(58,Math.min(W.w-58,last.x+(Math.random()-.5)*W.w*.32)),y:last.y-72-Math.random()*18,phase:(W.score+i)%8,idx:W.score+i,rot:Math.random()*.5});}}}
+      const oldY=c.y;      if(!c.grounded){c.vy+=.44*dt;c.y+=c.vy*dt;}
+      if(!c.grounded&&c.vy>0){
+        for(const p of W.platforms){
+          if(oldY+25<=p.y-5&&c.y+25>=p.y-5&&Math.abs(c.x-p.x)<88){
+            c.y=p.y-30;c.vy=0;c.grounded=true;W.support=p;c.pose="land";W.autoTarget=null;
+            burst(c.x,c.y+28,LIGHT());
+            W.score++;setScore(W.score);
+            const phaseBonus=p.phase===4?250:p.phase===0||p.phase===2||p.phase===6?100:50;
+            W.points+=100+phaseBonus;setPoints(W.points);
+            setBonusMessage(`+${100+phaseBonus} · ${PHASES[p.phase]} BONUS`);
+            setTimeout(()=>setBonusMessage(""),900);
+            if(W.score%5===0){W.dust++;setDust(W.dust);}
+            const nextLevel=Math.floor(W.score/8)+1;
+            if(nextLevel!==W.level){W.level=nextLevel;setLevel(nextLevel);setMessage(LEVELS[(nextLevel-1)%LEVELS.length].name);setTimeout(()=>setMessage(""),1600);}
+            break;
+          }
+        }
+      }
+      if(c.grounded){c.pose="idle";const below=W.platforms.filter(p=>p.y>c.y+80).sort((a,b)=>a.y-b.y)[0];if(below&&W.platforms[W.platforms.length-1].y>W.cam+W.h+100){W.platforms=W.platforms.filter(p=>p.y<W.cam+W.h+180);for(let i=0;i<5;i++){const last=W.platforms[W.platforms.length-1];W.platforms.push({x:Math.max(52,Math.min(W.w-52,last.x+(Math.random()-.5)*W.w*.22)),y:last.y-58-Math.random()*12,phase:(W.score+i)%8,idx:W.score+i,rot:Math.random()*.5});}}}
       const target=Math.min(0,c.y-W.h*.62);W.cam+=(target-W.cam)*.09;
       if(c.y-W.cam>W.h+120){W.lives--;setLives(W.lives);if(W.lives<=0){W.dead=true;setMessage("THE STARS CAN WAIT · TAP TO TRY AGAIN");}else{const p=W.platforms.filter(p=>p.y>W.cam+W.h*.4).sort((a,b)=>a.y-b.y)[0]||W.platforms[0];c.x=p.x;c.y=p.y-30;c.vx=0;c.vy=0;c.grounded=true;W.support=p;W.cam=Math.min(0,p.y-W.h*.7);setMessage("A LITTLE STARDUST RESET");setTimeout(()=>setMessage(""),1100);}}
     };
@@ -227,8 +273,9 @@ export default function App(){
     <div style={{position:"absolute",top:18,left:"50%",transform:"translateX(-50%)",width:"min(94%,900px)",display:"flex",justifyContent:"space-between",alignItems:"center",pointerEvents:"none",gap:8}}>
       <div style={{padding:"9px 13px",borderRadius:14,background:"#111832bb",border:"1px solid #ffffff30",fontSize:12}}>✦ {score} LEAPS</div>
       <div style={{textAlign:"center",textShadow:"0 2px 16px #b9aaff"}}><div style={{fontWeight:900,letterSpacing:".13em",fontSize:"clamp(14px,2.5vw,25px)"}}>☾ MOON DUST ODYSSEY</div><div style={{fontSize:9,letterSpacing:".22em",color:"#d6d4f4",marginTop:4}}>SECTOR {String(level).padStart(2,"0")} · {L.name}</div></div>
-      <div style={{padding:"9px 13px",borderRadius:14,background:"#111832bb",border:"1px solid #ffffff30",fontSize:12}}>♥ {lives}　✧ {dust}</div>
+      <div style={{padding:"9px 13px",borderRadius:14,background:"#111832bb",border:"1px solid #ffffff30",fontSize:12,textAlign:"right"}}><div>♥ {lives}　✧ {dust}</div><div style={{color:"#ffe9a6",marginTop:3}}>★ {points} PTS</div></div>
     </div>
+    {bonusMessage&&<div style={{position:"absolute",left:"50%",top:"31%",transform:"translate(-50%,-50%)",textAlign:"center",fontWeight:900,letterSpacing:".08em",fontSize:"clamp(13px,2.5vw,22px)",color:"#fff0a8",textShadow:"0 0 18px #ffd76a",pointerEvents:"none"}}>{bonusMessage}</div>}
     {message&&<div style={{position:"absolute",left:"50%",top:"42%",transform:"translate(-50%,-50%)",width:"90%",textAlign:"center",fontWeight:900,letterSpacing:".12em",fontSize:"clamp(16px,3vw,27px)",color:"#fff1c9",textShadow:"0 0 25px #b9aaff"}}>{message}</div>}
     <div style={{position:"absolute",bottom:18,left:"50%",transform:"translateX(-50%)",textAlign:"center",width:"95%",pointerEvents:"none"}}>
       <div style={{display:"inline-block",padding:"8px 14px",borderRadius:99,background:"#10172dbb",border:"1px solid #ffffff25",fontSize:11,color:"#e6e4ff"}}>← → MOVE　·　SPACE / ↑ LEAP　·　LAND ON THE MOON PHASES</div>
