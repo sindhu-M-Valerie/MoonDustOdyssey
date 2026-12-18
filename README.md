@@ -1,28 +1,23 @@
 # 🌙 Moon Dust Odyssey
 
-A stylized 3D lunar adventure platformer built with React and Three.js.
+An illustrated 2D/2.5D celestial platformer starring a little blue cat.
 
-## Current development build
+## Current direction
 
-- Full-screen WebGL scene with cinematic tone mapping, layered lighting, fog, a deep starfield, and drifting space motes.
-- More detailed explorer cat with layered fur, face details, paws, whiskers, and an animated tail.
-- Varied dimensional platforms with glowing rims and floating crystals.
-- A cratered central moon with orbital halo effects.
-- Sector progression: every 8 successful landings unlocks a new lunar region, with distinct palettes and atmosphere:
-  - Lunar Gardens
-  - Crystal Caverns
-  - Solar Wastelands
-  - The Void
-- Score and star-dust counters, sector progress bar, and level-unlock announcements.
-- Camera movement that follows the explorer during jumps.
-- Keyboard, pointer/tap, and on-screen controls.
+- Hand-drawn canvas cat character with expressive eyes, ears, paws, tail, and idle/jump/landing poses.
+- Eight recognisable moon-phase platforms: new moon, waxing crescent, first quarter, waxing gibbous, full moon, waning gibbous, last quarter, and waning crescent.
+- Gravity-driven jumping, horizontal steering, platform collision, falling, lives, and recovery.
+- Parallax-style celestial atmosphere with distant planets, nebula haze, twinkling stars, shooting stars, and floating dust.
+- New colour palettes and environments every eight successful landings.
+- Score, stardust, lives, sector indicator, keyboard controls, touch controls, and an on-screen leap button.
 
 ## Controls
 
-- **Space** or **↑** — leap to the next platform.
-- **Tap/click** the open scene or press **LEAP** — leap.
+- **← / →** or **A / D** — move left and right.
+- **Space** or **↑** — jump.
+- **Tap the game area** or press **LEAP** — jump on touch devices.
 
-Every successful landing advances the score. Every 8 landings unlocks the next sector.
+Land on the moon-phase platforms, collect stardust, and survive long enough to discover each celestial sector.
 
 ## Run locally
 
@@ -30,8 +25,6 @@ Every successful landing advances the score. Every 8 landings unlocks the next s
 npm install
 npm start
 ```
-
-The current build loads Three.js 0.159 from cdnjs, so an internet connection is required for the 3D engine.
 
 ## Production build
 
@@ -43,7 +36,6 @@ npm run build
 
 - React 18
 - Create React App
-- Three.js 0.159
-- GitHub Pages
+- HTML Canvas 2D rendering (illustrated 2D/2.5D art direction)
 
-The redesigned game is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The published `main` branch remains untouched while the new experience is developed and tested.
+The redesign is being developed on `moon-dust-odyssey/lunar-platformer-redesign`. The published `main` branch remains untouched until the new game is tested.
