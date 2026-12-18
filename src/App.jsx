@@ -107,7 +107,7 @@ export default function App(){
       const theme=THEMES[(n-1)%THEMES.length];
       scene.background.setHex(theme.sky);scene.fog.color.setHex(theme.fog);globe.material.color.setHex(theme.moon);key.color.setHex(n%2?0xffe7ce:0xd7caff);rim.color.setHex(theme.glow);
       platforms.forEach(p=>{platformGroup.remove(p);p.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});});
-      platforms=[];
+      platforms.length=0;
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4+(n-1)*.18,rad=4.1+(i%3)*.38;
         const p=makePlatform(T,i,theme);p.position.set(Math.cos(a)*rad,(i%2?-.12:.18)+Math.sin(i*1.7+n)*.24,Math.sin(a)*rad);
