@@ -816,6 +816,18 @@ export default function App(){
       @media (pointer:coarse),(max-width:900px){
         .touch-controls{display:flex}
         .desktop-leap{display:none}
+        .journey-panel{
+          top:118px !important;
+          left:8px !important;
+          max-width:150px !important;
+          gap:3px !important;
+          padding:6px 8px !important;
+          font-size:8px !important;
+          border-radius:10px !important;
+        }
+        .journey-panel button{font-size:8px !important;padding:0 !important;line-height:1.12}
+        .journey-panel .journey-phase-grid{gap:3px !important}
+        .journey-panel .journey-phase-grid div{height:6px !important}
       }
     `}</style>
     <canvas ref={canvasRef} style={{display:"block",width:"100%",height:"100%",touchAction:"none"}}/>
@@ -838,12 +850,12 @@ export default function App(){
     <div style={{position:"absolute",top:level>1?104:102,left:"50%",transform:"translateX(-50%)",width:"min(280px,38vw)",height:4,borderRadius:8,background:"#ffffff35",overflow:"hidden",pointerEvents:"none"}}>
       <div style={{height:"100%",width:(score%8)/8*100+"%",background:L.accent,boxShadow:"0 0 12px "+L.glow,transition:"width .3s"}}/>
     </div>
-    <div style={{position:"absolute",left:14,top:"38%",display:"grid",gap:6,padding:"10px 12px",border:"1px solid #e8bd6888",borderRadius:14,background:"#100e2dcc",color:"#fff2dc",fontFamily:"Georgia,serif",fontSize:"clamp(9px,1vw,12px)",pointerEvents:"auto",maxWidth:190}}>
+    <div className="journey-panel" style={{position:"absolute",left:14,top:"38%",display:"grid",gap:6,padding:"10px 12px",border:"1px solid #e8bd6888",borderRadius:14,background:"#100e2dcc",color:"#fff2dc",fontFamily:"Georgia,serif",fontSize:"clamp(9px,1vw,12px)",pointerEvents:"auto",maxWidth:190}}>
       <div style={{fontWeight:800,letterSpacing:"0.12em",color:"#f4d28e",marginBottom:2}}>YOUR JOURNEY</div>
       {LEVELS.map((item,i)=><button key={item.name} type="button" onClick={()=>gameRef.current?.resetLevel?.(i+1)} title={"Play "+item.name} style={{border:0,background:"transparent",padding:"1px 0",textAlign:"left",fontFamily:"Georgia,serif",fontSize:"inherit",cursor:"pointer",opacity:level===i+1?1:.82,color:level===i+1?item.accent:"#fff2dc",fontWeight:level===i+1?800:500}}>{level>i+1?"✓":level===i+1?"✦":"○"} {i+1}. {item.name}</button>)}
       <div style={{height:1,background:"#e8bd6855",margin:"4px 0"}}/>
       <div style={{fontWeight:800,color:"#f4d28e"}}>MOON PHASES · {phaseCollection.length}/8</div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:5}}>
+      <div className="journey-phase-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:5}}>
         {PHASES.map((phase,i)=><div key={phase} title={phase} style={{height:9,borderRadius:9,background:phaseCollection.includes(i)?LEVELS[level-1].glow:"#ffffff25",boxShadow:phaseCollection.includes(i)?"0 0 9px "+LEVELS[level-1].glow:"none",border:"1px solid #ffffff35"}}/>)}
       </div>
     </div>
