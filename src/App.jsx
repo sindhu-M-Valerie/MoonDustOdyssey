@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 
 const LEVELS = [
-  { name:"LUNAR GARDENS", subtitle:"The enchanted blossom path", sky:"#10132f", haze:"#554c91", glow:"#b8c7ff", planet:"#777eae", accent:"#d9c8ff", mechanic:"Gentle path · collect stardust" },
-  { name:"CRYSTAL CAVERNS", subtitle:"The singing crystal tunnels", sky:"#1b1237", haze:"#754b9b", glow:"#efaaff", planet:"#9275b9", accent:"#f4c4ff", mechanic:"Crystal clusters · wider safe landings" },
+  { name:"LUNAR GARDENS", subtitle:"The enchanted blossom path", sky:"#07112c", haze:"#31598c", glow:"#91cdf5", planet:"#5f719e", accent:"#bfe9ff", mechanic:"Gentle path · collect stardust" },
+  { name:"CRYSTAL CAVERNS", subtitle:"The singing crystal tunnels", sky:"#08152f", haze:"#35658f", glow:"#70c8ee", planet:"#587da8", accent:"#b4e8f8", mechanic:"Crystal clusters · wider safe landings" },
   { name:"SOLAR WASTELANDS", subtitle:"Across the amber sky", sky:"#32172c", haze:"#b46a72", glow:"#ffd09b", planet:"#bd816f", accent:"#ffe0ae", mechanic:"Meteor showers · watch the glowing sky" },
-  { name:"THE STARFALL", subtitle:"The final bridge between stars", sky:"#071f32", haze:"#347f91", glow:"#9dfff0", planet:"#5e9eaa", accent:"#b9fff3", mechanic:"Aurora winds · master your leaps" },
-  { name:"THE CELESTIAL KINGDOM", subtitle:"The enchanted moon castle", sky:"#09072a", haze:"#7656a8", glow:"#ffd88a", planet:"#aa83cf", accent:"#ffe7ad", mechanic:"Castle corridors · reach the celestial throne" }
+  { name:"THE STARFALL", subtitle:"The final bridge between stars", sky:"#041526", haze:"#286a82", glow:"#91eee8", planet:"#4d8797", accent:"#adf5ef", mechanic:"Aurora winds · master your leaps" },
+  { name:"THE CELESTIAL KINGDOM", subtitle:"The enchanted moon castle", sky:"#050a24", haze:"#31558a", glow:"#8ecff0", planet:"#5877a7", accent:"#c6eafb", mechanic:"Castle corridors · reach the celestial throne" }
 ];
 const PHASES = ["NEW MOON","WAXING CRESCENT","FIRST QUARTER","WAXING GIBBOUS","FULL MOON","WANING GIBBOUS","LAST QUARTER","WANING CRESCENT"];
 const PHASE_ASSETS = [
@@ -449,7 +449,7 @@ export default function App(){
       const start=worldBackgrounds[5];
       const camX=W.camX;
       const bg=ctx.createLinearGradient(0,0,0,W.h);
-      bg.addColorStop(0,"#08082d");bg.addColorStop(.48,"#352568");bg.addColorStop(1,"#09091d");
+      bg.addColorStop(0,"#040a20");bg.addColorStop(.48,"#163159");bg.addColorStop(1,"#050817");
       ctx.fillStyle=bg;ctx.fillRect(0,0,W.w,W.h);
 
       // Painted celestial reference image anchors the distant palace while
@@ -832,27 +832,27 @@ export default function App(){
     `}</style>
     <canvas ref={canvasRef} style={{display:"block",width:"100%",height:"100%",touchAction:"none"}}/>
     <div style={{position:"absolute",top:12,left:0,right:0,padding:"0 2.4%",display:"grid",gridTemplateColumns:"1fr 1.2fr 1fr",alignItems:"start",gap:10,pointerEvents:"none"}}>
-      <div style={{justifySelf:"start",fontFamily:"Georgia,serif",fontStyle:"italic",fontWeight:700,fontSize:"clamp(20px,3.2vw,42px)",lineHeight:.9,color:"#fff2ff",textShadow:"0 0 14px #e3aaff,0 2px 3px #22113f"}}>
+      <div style={{justifySelf:"start",fontFamily:"Georgia,serif",fontStyle:"italic",fontWeight:700,fontSize:"clamp(20px,3.2vw,42px)",lineHeight:.9,color:"#eafaff",textShadow:"0 0 14px #84cfff,0 2px 3px #10213f"}}>
         Moon Dust<br/>Odyssey <span style={{color:"#ffd978"}}>☾</span>
       </div>
-      <div style={{justifySelf:"center",minWidth:"min(100%,310px)",textAlign:"center",padding:"7px 20px 8px",border:"2px solid #e8bd68",borderRadius:24,background:"linear-gradient(90deg,#171337dd,#29204ddd,#171337dd)",boxShadow:"0 0 18px #d7a4ff66",color:"#fff3d6"}}>
+      <div style={{justifySelf:"center",minWidth:"min(100%,310px)",textAlign:"center",padding:"7px 20px 8px",border:"2px solid #e8bd68",borderRadius:24,background:"linear-gradient(90deg,#09172fd9,#153759d9,#09172fd9)",boxShadow:"0 0 18px #57b8df66",color:"#effaff"}}>
         <div style={{fontSize:"clamp(14px,1.7vw,22px)",fontWeight:700,letterSpacing:".04em"}}>Level {level} – {L.name}</div>
         <div style={{fontSize:"clamp(9px,1vw,12px)",marginTop:2,color:"#fff8dd",fontStyle:"italic",textShadow:"0 1px 3px #09091d"}}>{L.subtitle}</div>
         <div style={{fontSize:"clamp(8px,.9vw,10px)",marginTop:2,color:"#fff0d0"}}>{level===LEVELS.length?"FINAL WORLD · "+(score%8)+"/8 landings":(8-(score%8))+" landings to next world"}</div>
         <div style={{display:"flex",justifyContent:"center",gap:10,marginTop:5,fontSize:18,color:"#ead5ff"}}>{["●","◔","◑","◕","●","◕","◑","◔"].map((p,i)=><span key={i} style={{opacity:i===(score%8)?.98:.5,textShadow:i===(score%8)?"0 0 10px #e8c4ff":"none"}}>{p}</span>)}</div>
       </div>
       <div style={{justifySelf:"end",display:"flex",alignItems:"center",gap:8,fontFamily:"Georgia,serif",fontSize:"clamp(12px,1.5vw,19px)"}}>
-        <span style={{padding:"8px 12px",border:"1px solid #e7d5ff99",borderRadius:22,background:"#171337cc",whiteSpace:"nowrap"}}>✧ {dust*48+score*12}</span>
-        <span style={{padding:"8px 12px",border:"1px solid #e7d5ff99",borderRadius:22,background:"#171337cc",whiteSpace:"nowrap"}}>☾ {7850+score*25}</span>
+        <span style={{padding:"8px 12px",border:"1px solid #bddff099",borderRadius:22,background:"#09172fcc",whiteSpace:"nowrap"}}>✧ {dust*48+score*12}</span>
+        <span style={{padding:"8px 12px",border:"1px solid #bddff099",borderRadius:22,background:"#09172fcc",whiteSpace:"nowrap"}}>☾ {7850+score*25}</span>
         <span style={{color:"#ff79bd",fontSize:"clamp(19px,2.4vw,30px)",letterSpacing:2,whiteSpace:"nowrap"}}>{"♥".repeat(lives)}</span>
       </div>
     </div>
     <div style={{position:"absolute",top:level>1?104:102,left:"50%",transform:"translateX(-50%)",width:"min(280px,38vw)",height:4,borderRadius:8,background:"#ffffff35",overflow:"hidden",pointerEvents:"none"}}>
       <div style={{height:"100%",width:(score%8)/8*100+"%",background:L.accent,boxShadow:"0 0 12px "+L.glow,transition:"width .3s"}}/>
     </div>
-    <div className="journey-panel" style={{position:"absolute",left:14,top:"38%",display:"grid",gap:6,padding:"10px 12px",border:"1px solid #e8bd6888",borderRadius:14,background:"#100e2dcc",color:"#fff2dc",fontFamily:"Georgia,serif",fontSize:"clamp(9px,1vw,12px)",pointerEvents:"auto",maxWidth:190}}>
+    <div className="journey-panel" style={{position:"absolute",left:14,top:"38%",display:"grid",gap:6,padding:"10px 12px",border:"1px solid #91bddc88",borderRadius:14,background:"#07152bcc",color:"#eefaff",fontFamily:"Georgia,serif",fontSize:"clamp(9px,1vw,12px)",pointerEvents:"auto",maxWidth:190}}>
       <div style={{fontWeight:800,letterSpacing:"0.12em",color:"#f4d28e",marginBottom:2}}>YOUR JOURNEY</div>
-      {LEVELS.map((item,i)=><button key={item.name} type="button" onClick={()=>gameRef.current?.resetLevel?.(i+1)} title={"Play "+item.name} style={{border:0,background:"transparent",padding:"1px 0",textAlign:"left",fontFamily:"Georgia,serif",fontSize:"inherit",cursor:"pointer",opacity:level===i+1?1:.82,color:level===i+1?item.accent:"#fff2dc",fontWeight:level===i+1?800:500}}>{level>i+1?"✓":level===i+1?"✦":"○"} {i+1}. {item.name}</button>)}
+      {LEVELS.map((item,i)=><button key={item.name} type="button" onClick={()=>gameRef.current?.resetLevel?.(i+1)} title={"Play "+item.name} style={{border:0,background:"transparent",padding:"1px 0",textAlign:"left",fontFamily:"Georgia,serif",fontSize:"inherit",cursor:"pointer",opacity:level===i+1?1:.82,color:level===i+1?item.accent:"#eefaff",fontWeight:level===i+1?800:500}}>{level>i+1?"✓":level===i+1?"✦":"○"} {i+1}. {item.name}</button>)}
       <div style={{height:1,background:"#e8bd6855",margin:"4px 0"}}/>
       <div style={{fontWeight:800,color:"#f4d28e"}}>MOON PHASES · {phaseCollection.length}/8</div>
       <div className="journey-phase-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:5}}>
@@ -861,7 +861,7 @@ export default function App(){
     </div>
     {message&&<div style={{position:"absolute",left:"50%",top:"43%",transform:"translate(-50%,-50%)",width:"90%",textAlign:"center",fontWeight:900,letterSpacing:"0.1em",fontSize:"clamp(16px,3vw,27px)",fontFamily:"Georgia,serif",color:"#24183f",WebkitTextStroke:"0.35px #fff8dc",textShadow:"0 1px 0 #fff8dc,0 2px 8px rgba(255,248,220,.9)"}}>{message}</div>}
     <div style={{position:"absolute",bottom:17,left:"50%",transform:"translateX(-50%)",textAlign:"center",width:"min(90%,520px)",pointerEvents:"none"}}>
-      <div style={{display:"inline-block",padding:"8px 16px",borderRadius:99,background:"#171337bb",border:"1px solid #e8d1ff88",fontSize:11,color:"#fff0df",fontFamily:"system-ui",letterSpacing:".04em"}}>← → MOVE　·　SPACE / ↑ LEAP　·　LAND ON THE MOON PHASES</div>
+      <div style={{display:"inline-block",padding:"8px 16px",borderRadius:99,background:"#10294bbb",border:"1px solid #b9e4ff88",fontSize:11,color:"#effaff",fontFamily:"system-ui",letterSpacing:" .04em"}}>← → MOVE　·　SPACE / ↑ LEAP　·　LAND ON THE MOON PHASES</div>
       <div style={{fontSize:10,color:"#e0d1ff",marginTop:7,fontFamily:"system-ui"}}>{L.mechanic} · Find all 8 unique moon phases to unlock the next world</div>
     </div>
     <button className="desktop-leap" onClick={leap} aria-label="Leap" style={{position:"absolute",right:24,bottom:24,border:"2px solid #ffe0ff",borderRadius:"50%",width:88,height:88,background:"radial-gradient(circle at 35% 25%,#ffdfff,#9c61d5 72%,#49276e)",color:"#fff",fontSize:32,boxShadow:"0 0 22px #efb7ff, inset 0 0 12px #fff8",touchAction:"manipulation"}}>🐾</button>
@@ -877,13 +877,13 @@ export default function App(){
           onPointerUp={()=>releaseDirection(control.key,control.direction)}
           onPointerCancel={()=>releaseDirection(control.key,control.direction)}
           onPointerLeave={()=>releaseDirection(control.key,control.direction)}
-          style={{width:68,height:68,border:"2px solid #ffe0ff",borderRadius:"50%",background:"rgba(23,19,55,.88)",color:"#fff",fontSize:42,lineHeight:"58px",boxShadow:"0 0 18px #efb7ff88",touchAction:"none",userSelect:"none"}}
+          style={{width:68,height:68,border:"2px solid #cdefff",borderRadius:"50%",background:"rgba(7,28,58,.92)",color:"#fff",fontSize:42,lineHeight:"58px",boxShadow:"0 0 18px #57b8df88",touchAction:"none",userSelect:"none"}}
         >{control.label}</button>)}
       </div>
       <button
         aria-label="Leap"
         onPointerDown={e=>{e.preventDefault();leap();}}
-        style={{width:78,height:78,border:"2px solid #ffe0ff",borderRadius:"50%",background:"radial-gradient(circle at 35% 25%,#ffdfff,#9c61d5 72%,#49276e)",color:"#fff",fontSize:30,boxShadow:"0 0 22px #efb7ff,inset 0 0 12px #fff8",pointerEvents:"auto",touchAction:"none",userSelect:"none"}}
+        style={{width:78,height:78,border:"2px solid #cdefff",borderRadius:"50%",background:"radial-gradient(circle at 35% 25%,#d9efff,#3f78a8 72%,#173a60)",color:"#fff",fontSize:30,boxShadow:"0 0 22px #57b8df,inset 0 0 12px #fff8",pointerEvents:"auto",touchAction:"none",userSelect:"none"}}
       >🐾</button>
     </div>
   </div>;
